@@ -3,7 +3,7 @@
 """
 Created on Mar 4, 2022
 
-Modified on March 12, 2024 
+Modified on Apr 24, 2024 
 
 @author: hilee
 """
@@ -84,7 +84,8 @@ FieldNames = [('pressure', float),
               #('flip', int),
               ('slitcenX', int), ('slitcenY', int), 
               ('pa', float), ('pixelscale', float), 
-              ('ra2', float), ('dec2', float)]  
+              ('ra2', float), ('dec2', float),
+              ('RADecSys', str), ('epoch', str)]  
 
 class DC(threading.Thread):
     def __init__(self):
@@ -720,6 +721,9 @@ class DC(threading.Thread):
                         self.fowlerNumber = int(param[4])
                         self.fowlerTime = float(param[5])
 
+                #added 0725
+                self.fowlerNumber += 1
+
                 if bool(int(param[2])):
                     res = True
                 else:
@@ -823,9 +827,12 @@ class DC(threading.Thread):
                         pa = self.dewar_dict['pa']
                         pixelscale = self.dewar_dict['pixelscale'] / 3600.
 
-                        # add 20240205
-                        _header["RADECSYS"] = ("FK5", "Coordinate System")
-                        _header["TELEPOCH"] = (2000.0, "Current telescope epoch")
+                        # add 20240205 -> 20240426
+                        #_header["RADECSYS"] = ("FK5", "Coordinate System")
+                        #_header["TELEPOCH"] = (2000.0, "Current telescope epoch")
+                        _header["RADECSYS"] = (self.dewar_dict['RADecSys'], "Coordinate System !!!")
+                        _header["TELEPOCH"] = (self.dewar_dict['epoch'], "Current telescope epoch")
+
                         _header["IPA"] = (pa, "Instrument position angle")
                         
                         update_header2(_header, cx, cy, pa, pixelscale)    
@@ -851,17 +858,23 @@ class DC(threading.Thread):
                 else:
                     self.acquiring = True   #20231006
 
-                    res = True
-                    if self.AcquireRamp() == False:
-                        res = False
-                    if self.ImageAcquisition() == False:
-                        res = False
-                        
-                    # modify 20240422
-                    if not self.stop:
-                        msg = "%s %.3f %s %d" % (param[0], self.measured_durationT, self.folder_name, res)
-                        self.publish_to_ics_queue(msg)
+                    # modify 20240427
+                    self.folder_name = "-"
 
+                    try:
+                        res = True
+                        if self.AcquireRamp() == False:
+                            res = False
+                        if self.ImageAcquisition() == False:
+                            res = False
+                                                
+                        if not self.stop:
+                            msg = "%s %.3f %s %d" % (param[0], self.measured_durationT, self.folder_name, res)
+                            self.publish_to_ics_queue(msg)
+
+                    except:
+                        msg = "%s 0 %s 0" % (param[0], self.folder_name)
+                        self.publish_to_ics_queue(msg)
             
             self.param = None
             self.acquiring = False
@@ -2099,11 +2112,9 @@ class DC(threading.Thread):
         
         #hdu = fits.PrimaryHDU(img)
         #hdul = fits.HDUList([hdu])
-
+    
         hdulist = fits.open(lastfilename)   #read last fits file for getting header
-
         new_header = hdulist[0].header[:-5]
-        
         new_header["NSAMP"] = (sampling, "Number of Fowler Sampling")
         
         #new_header["COMMENT"] = "This FITS file may contain long string keyword values that are continued over multiple keywords. This convention uses the '&' character at the end of a string which is then continued on subsequent keywords whose name = 'CONTINUE"
@@ -2121,11 +2132,14 @@ class DC(threading.Thread):
             pa = self.dewar_dict['pa']
             pixelscale = self.dewar_dict['pixelscale'] / 3600.
 
-            # add 20240205
-            new_header["RADECSYS"] = ("FK5", "Coordinate System")
-            new_header["TELEPOCH"] = (2000.0, "Current telescope epoch")
             new_header["IPA"] = (pa, "Instrument position angle")
             
+            # add 20240205 -> 20240426
+            #_header["RADECSYS"] = ("FK5", "Coordinate System")
+            #_header["TELEPOCH"] = (2000.0, "Current telescope epoch")
+            new_header["RADECSYS"] = (self.dewar_dict['RADecSys'], "Coordinate System !!!")
+            new_header["TELEPOCH"] = (self.dewar_dict['epoch'], "Current telescope epoch")
+
             update_header2(new_header, cx, cy, pa, pixelscale)    
                 
         #if flip:
