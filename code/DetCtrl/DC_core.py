@@ -1322,6 +1322,9 @@ class DC(threading.Thread):
         self.resets, self.reads, self.groups, self.ramps = p1, p2, p3, p5
         self.fowlerTime = p4
 
+        if IAM != DCSS:
+            p4 -= T_frame
+
         if self.handle == 0:
             return False
 
@@ -2115,7 +2118,7 @@ class DC(threading.Thread):
     
         hdulist = fits.open(lastfilename)   #read last fits file for getting header
         new_header = hdulist[0].header[:-5]
-        new_header["NSAMP"] = (sampling, "Number of Fowler Sampling")
+        new_header["NSAMP"] = (sampling-1, "Number of Fowler Sampling")
         
         #new_header["COMMENT"] = "This FITS file may contain long string keyword values that are continued over multiple keywords. This convention uses the '&' character at the end of a string which is then continued on subsequent keywords whose name = 'CONTINUE"
 
