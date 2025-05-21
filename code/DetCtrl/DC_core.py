@@ -595,11 +595,17 @@ class DC(threading.Thread):
                 #print("acquire!!!!")
                 if param[1] == "0":
                     self.ROIMode = False
+                    #testing 20250515
+                    msg = "ImageAcquisition 1.2" 
+                    self.log.send(self._iam, INFO, msg)
                     if self.AcquireRamp() == False:
                         pass
                     if self.ImageAcquisition():
                         msg = "%s %.3f %s" % (param[0], self.measured_durationT, self.full_path)
                         self.publish_to_local_queue(msg)
+                        #testing 20250515
+                        msg = "ImageAcquisition 1.2" 
+                        self.log.send(self._iam, INFO, msg)
                 else:
                     self.ROIMode = True
 
@@ -871,6 +877,14 @@ class DC(threading.Thread):
                         if not self.stop:
                             msg = "%s %.3f %s %d" % (param[0], self.measured_durationT, self.folder_name, res)
                             self.publish_to_ics_queue(msg)
+                            msg = "After ImageAcquisition: if not self.stop"
+                            self.log.send(self._iam, INFO, msg)
+                        #testing 20250515
+                        else:
+                            msg = "After ImageAcquisition: self.stop"
+                            self.log.send(self._iam, INFO, msg)
+                        
+                            
 
                     except:
                         msg = "%s 0 %s 0" % (param[0], self.folder_name)
@@ -1321,6 +1335,9 @@ class DC(threading.Thread):
 
         self.resets, self.reads, self.groups, self.ramps = p1, p2, p3, p5
         self.fowlerTime = p4
+
+        if IAM != DCSS:
+            p4 -= T_frame
 
         if self.handle == 0:
             return False
@@ -2115,7 +2132,7 @@ class DC(threading.Thread):
     
         hdulist = fits.open(lastfilename)   #read last fits file for getting header
         new_header = hdulist[0].header[:-5]
-        new_header["NSAMP"] = (sampling, "Number of Fowler Sampling")
+        new_header["NSAMP"] = (sampling-1, "Number of Fowler Sampling")
         
         #new_header["COMMENT"] = "This FITS file may contain long string keyword values that are continued over multiple keywords. This convention uses the '&' character at the end of a string which is then continued on subsequent keywords whose name = 'CONTINUE"
 
