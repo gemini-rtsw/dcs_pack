@@ -411,7 +411,7 @@ class DC(threading.Thread):
                     return
                 elif where == FROM_INSTSEQ or where == FROM_OBSAPP:
                     self.stop = True
-                    ti.sleep(1)
+                    #ti.sleep(1)      #20240124
 
             self.param = cmd
                     
