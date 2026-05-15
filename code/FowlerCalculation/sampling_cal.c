@@ -16,6 +16,11 @@
 
 extern "C"
 {
+    void free_fowler(float* ptr)
+    {
+	delete[] ptr;
+    }
+
     float* fowler_calculation(int mode, int f_num, int count, unsigned short *indata)
     {
         //printf("%d %d %d\r\n", mode, f_num, count);
@@ -57,7 +62,7 @@ extern "C"
         //    printf("[%d] %f-%f, %f-%f\r\n", i, findata[i], img[0][i], findata[FRAME_X*FRAME_Y + i], img[1][i]);
 
         //free(findata);
-        delete findata;
+        delete[] findata;
 
         //for 64pix    
         int ch_pix_cnt = (int)(FRAME_X / channel);
@@ -142,7 +147,7 @@ extern "C"
                     frame++; 
 
                     //free(img_tmp);
-                    delete img_tmp;
+                    delete[] img_tmp;
                 }
             }
         } 
@@ -171,9 +176,9 @@ extern "C"
             //free(img[0]);
             //free(img[1]);
             //free(img); 
-            delete img[0];
-            delete img[1];
-            delete img;
+            delete[] img[0];
+            delete[] img[1];
+            delete[] img;
             //printf("size: %d\r\n", FRAME_X * FRAME_Y*sizeof(float));
 
             //printf("Finished !!!\r\n");
@@ -199,10 +204,8 @@ extern "C"
             //printf("1\r\n");
 
             for (int i = 0; i < 4; i++)
-                //free(img[i]);
-                delete img[i];
-            //free(img); 
-            delete img;
+                delete[] img[i];
+            delete[] img;
 
             //printf("2\r\n");
 
@@ -237,12 +240,12 @@ extern "C"
 
             for (int i = 0; i < reads * 2; i++){
                 //free(img[i]); 
-                delete img[i];
+                delete[] img[i];
                 //printf("Memory released!");
             }
 
             //free(img); 
-            delete img;
+            delete[] img;
 
             //printf("Main Memory released!");
 

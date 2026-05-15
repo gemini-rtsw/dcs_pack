@@ -41,6 +41,10 @@ def update_header(header, ra_deg, dec_deg, crpix1, crpix2, pa, pixelscale):
              CD1_2=-CDELT2*np.sin(np.deg2rad(CROTA2)),   #port-1
              CD2_1=CDELT1*np.sin(np.deg2rad(CROTA2)),    #port-1  
              CD2_2=CDELT2*np.cos(np.deg2rad(CROTA2)))    #port-1
+             #CD1_1=-CDELT1*np.cos(np.deg2rad(CROTA2)),      #port-3 HS
+             #CD1_2=-CDELT2*np.sin(np.deg2rad(CROTA2)),     #port-3
+             #CD2_1=-CDELT1*np.sin(np.deg2rad(CROTA2)),     #port-3
+             #CD2_2=CDELT2*np.cos(np.deg2rad(CROTA2)))    #port-3
 
     for k, v in h.items():
         if isinstance(v, float) and np.isnan(v):
@@ -65,7 +69,9 @@ def update_header2(header, crpix1, crpix2, pa, pixelscale):
 
     try:
         #pa = header["PASTART"] - 135
-        pa = 225 - pa
+        #pa = 225 - pa   #port-1 IAA=90 
+        pa = 45 - pa   #port-1 IAA=270 HS 
+        #pa = -45 - pa  #port-3 IAA=90 HS
     except TypeError:
         pa = np.nan
 
