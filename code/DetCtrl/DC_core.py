@@ -1785,6 +1785,9 @@ class DC(threading.Thread):
         
         self.measured_durationT = ti.time() - self.measured_startT
 
+        #memory management - ekurz
+        lib2.free_fowler(res)
+
         return folder_name + "/" + filename, path + "/" + filename
 
 
