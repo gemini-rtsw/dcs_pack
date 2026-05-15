@@ -595,11 +595,18 @@ class DC(threading.Thread):
                 #print("acquire!!!!")
                 if param[1] == "0":
                     self.ROIMode = False
+                    #testing 20250515
+                    msg = "ImageAcquisition 1.1"
+                    self.log.send(self._iam, INFO, msg)
                     if self.AcquireRamp() == False:
                         pass
                     if self.ImageAcquisition():
                         msg = "%s %.3f %s" % (param[0], self.measured_durationT, self.full_path)
                         self.publish_to_local_queue(msg)
+
+                        #testing 20250515
+                        msg = "ImageAcquisition 1.2"
+                        self.log.send(self._iam, INFO, msg)
                 else:
                     self.ROIMode = True
 
@@ -871,6 +878,13 @@ class DC(threading.Thread):
                         if not self.stop:
                             msg = "%s %.3f %s %d" % (param[0], self.measured_durationT, self.folder_name, res)
                             self.publish_to_ics_queue(msg)
+                            msg = "After ImageAcquisition: if not self.stop"
+                            self.log.send(self._iam, INFO, msg)
+                        #testing 20250515
+                        else:
+                            msg = "After ImageAcquisition: self.stop"
+                            self.log.send(self._iam, INFO, msg)
+                            
 
                     except:
                         msg = "%s 0 %s 0" % (param[0], self.folder_name)
@@ -958,8 +972,6 @@ class DC(threading.Thread):
             arr = np.array(arr_list)
             card = arr.ctypes.data_as(POINTER(c_ushort))
             self.pCard = pointer(pointer(MACIE_CardInfo()))
-            #ekurz - memory management
-            arr = None
 
             sts = lib.MACIE_CheckInterfaces(0, None, 0, card, self.pCard)
             res = ""
@@ -1770,6 +1782,9 @@ class DC(threading.Thread):
         self.log.send(self._iam, INFO, tmp)
         
         self.measured_durationT = ti.time() - self.measured_startT
+
+        #memory management - ekurz 07022025
+        lib2.free_fowler(res)
 
         return folder_name + "/" + filename, path + "/" + filename
 

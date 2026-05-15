@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
-#include "/home/dcss/macie_v5.3_centos/MacieApp/macie.h"
+#include "/home/dcsk/macie_v5.3_centos/MacieApp/macie.h"
 
 using namespace std;
 
@@ -55,9 +55,10 @@ extern "C"
 
         // triggle Config
         r[6] = MACIE_WriteASICReg(handle, slctASIC, 0x6900, 0x8002, true);
-        for(int i; i < 7; i++){
+        for(int i = 0; i < 7; i++){
             if(r[i] != MACIE_OK){
                 cout << "ASIC configuration failed - write ASIC registers" << endl;
+		MACIE_CloseGigeScienceInterface(handle, slctMACIEs);
                 return NULL;
             }
 
@@ -95,7 +96,7 @@ extern "C"
         unsigned short frametime = 1500, nResets = 1, idleReset = 1, moreDelay = 4000;
         unsigned long n = 0;
         unsigned short triggerTimeout = frametime * (nResets + idleReset) + moreDelay; 
-        char fileName[] = "/home/dcss/macie_v5.3_centos/examplecode/testImage.fits";
+        char fileName[] = "/home/dcsk/macie_v5.3_centos/examplecode/testImage.fits";
 
         // make sure h6900 bit<0> is 0 before triggering. 
         
